@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+
+<meta charset="UTF-8">
+
+<title>Stok Bahan Ajar</title>
+
+<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+<script src="js/dataBahanAjar.js"></script>
+
+<style>
+
+body{
+    margin:0;
+    font-family:Arial;
+    background:#f4f7f6;
+}
+
+#stokApp{
+    display:flex;
+}
+
+.sidebar{
+    width:250px;
+    background:#003366;
+    color:white;
+    min-height:100vh;
+    padding:20px;
+}
+
+.sidebar a{
+    display:block;
+    color:white;
+    text-decoration:none;
+    margin-top:15px;
+}
+
+.main{
+    flex:1;
+    padding:40px;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    margin-bottom:20px;
+}
+
+input,
+select{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    box-sizing:border-box;
+}
+
+button{
+    padding:12px;
+    margin-top:15px;
+    background:#003366;
+    color:white;
+    border:none;
+    cursor:pointer;
+    border-radius:6px;
+}
+
+.table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+    background:white;
+}
+
+.table th,
+.table td{
+    border:1px solid #ddd;
+    padding:12px;
+}
+
+.table th{
+    background:#003366;
+    color:white;
+}
+
+.aman{
+    color:green;
+    font-weight:bold;
+}
+
+.warning{
+    color:orange;
+    font-weight:bold;
+}
+
+.habis{
+    color:red;
+    font-weight:bold;
+}
+
+.error{
+    color:red;
+    font-weight:bold;
+    margin-top:10px;
+}
+
+</style>
+
+</head>
+<body>
+
+<div id="stokApp">
+
+<div class="sidebar">
+
+<h2>UT Logistics</h2>
+
+<a href="dashboard.html">
+🏠 Dashboard
+</a>
+
+<a href="tracking.html">
+🚚 Tracking
+</a>
+
+</div>
+
+<div class="main">
+
+<div class="card">
+
+<h2>
+Filter Data
+</h2>
+
+<select v-model="filterUpbjj">
+
+<option value="">
+Semua UT
+</option>
+
+<option
+v-for="item in upbjjList"
+:value="item"
+>
+
+{{ item }}
+
+</option>
+
+</select>
+
+<select
+v-if="filterUpbjj != ''"
+v-model="filterKategori"
+>
+
+<option value="">
+Semua Kategori
+</option>
+
+<option
+v-for="item in kategoriList"
+:value="item"
+>
+
+{{ item }}
+
+</option>
+
+</select>
+
+<select v-model="sortBy">
+
+<option value="judul">
+Sort Judul
+</option>
+
+<option value="qty">
+Sort Qty
+</option>
+
+<option value="harga">
+Sort Harga
+</option>
+
+</select>
+
+<label>
+
+<input
+type="checkbox"
+v-model="warningOnly"
+>
+
+Tampilkan warning stok
+
+</label>
+
+<br>
+
+<button @click="resetFilter">
+
+Reset Filter
+
+</button>
+
+</div>
+
+<table class="table">
+
+<thead>
+
+<tr>
+
+<th>Kode</th>
+<th>Judul</th>
+<th>Kategori</th>
+<th>UPBJJ</th>
+<th>Lokasi Rak</th>
+<th>Qty</th>
+<th>Safety</th>
+<th>Harga</th>
+<th>Status</th>
+<th>Catatan</th>
+<th>Aksi</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr
+v-for="item in filteredData"
+:key="item.kode"
+>
+
+<td>
+{{ item.kode }}
+</td>
+
+<td>
+{{ item.judul }}
+</td>
+
+<td>
+{{ item.kategori }}
+</td>
+
+<td>
+{{ item.upbjj }}
+</td>
+
+<td>
+{{ item.lokasiRak }}
+</td>
+
+<td>
+{{ item.qty }}
+</td>
+
+<td>
+{{ item.safety }}
+</td>
+
+<td>
+Rp {{ item.harga }}
+</td>
+
+<td>
+
+<span
+v-if="item.qty >= item.safety"
+class="aman"
+>
+
+✅ Aman
+
+</span>
+
+<span
+v-else-if="item.qty > 0"
+class="warning"
+>
+
+⚠ Menipis
+
+</span>
+
+<span
+v-else
+class="habis"
+>
+
+❌ Kosong
+
+</span>
+
+</td>
+
+<td v-html="item.catatanHTML"></td>
+
+<td>
+
+<button
+@click="editData(item)"
+>
+
+Edit
+
+</button>
+
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+<div class="card">
+
+<h2>
+Tambah Data Bahan Ajar
+</h2>
+
+<input
+type="text"
+placeholder="Kode Mata Kuliah"
+v-model="kode"
+>
+
+<input
+type="text"
+placeholder="Judul Mata Kuliah"
+v-model="judul"
+>
+
+<input
+type="text"
+placeholder="Kategori"
+v-model="kategori"
+>
+
+<input
+type="text"
+placeholder="UPBJJ"
+v-model="upbjj"
+>
+
+<input
+type="text"
+placeholder="Lokasi Rak"
+v-model="lokasiRak"
+>
+
+<input
+type="number"
+placeholder="Harga"
+v-model="harga"
+>
+
+<input
+type="number"
+placeholder="Jumlah Qty"
+v-model="qty"
+>
+
+<input
+type="number"
+placeholder="Jumlah Safety"
+v-model="safety"
+>
+
+<button @click="tambahData">
+
+Tambah Data
+
+</button>
+
+<p
+class="error"
+v-if="errorMessage != ''"
+>
+
+{{ errorMessage }}
+
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+<script src="js/stok-app.js"></script>
+
+</body>
+</html>

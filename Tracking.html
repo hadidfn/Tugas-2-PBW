@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+
+<meta charset="UTF-8">
+
+<title>Tracking Delivery Order</title>
+
+<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+<script src="js/dataBahanAjar.js"></script>
+
+<style>
+
+body{
+    margin:0;
+    font-family:Arial;
+    background:#f4f7f6;
+}
+
+#trackingApp{
+    display:flex;
+}
+
+.sidebar{
+    width:250px;
+    background:#003366;
+    color:white;
+    min-height:100vh;
+    padding:20px;
+}
+
+.sidebar a{
+    display:block;
+    color:white;
+    text-decoration:none;
+    margin-top:15px;
+}
+
+.main{
+    flex:1;
+    padding:40px;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    margin-bottom:20px;
+}
+
+input,
+select{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    box-sizing:border-box;
+}
+
+button{
+    padding:12px;
+    margin-top:15px;
+    background:#003366;
+    color:white;
+    border:none;
+    cursor:pointer;
+    border-radius:6px;
+}
+
+.table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+.table th,
+.table td{
+    border:1px solid #ddd;
+    padding:12px;
+}
+
+.table th{
+    background:#003366;
+    color:white;
+}
+
+.error{
+    color:red;
+    font-weight:bold;
+}
+
+</style>
+
+</head>
+<body>
+
+<div id="trackingApp">
+
+<div class="sidebar">
+
+<h2>UT Logistics</h2>
+
+<a href="dashboard.html">
+🏠 Dashboard
+</a>
+
+<a href="stok.html">
+📚 Stok Bahan Ajar
+</a>
+
+</div>
+
+<div class="main">
+
+<div class="card">
+
+<h2>
+Tambah Tracking DO
+</h2>
+
+<p>
+
+<b>Nomor DO:</b>
+
+{{ nomorDOBaru }}
+
+</p>
+
+<input
+type="text"
+placeholder="Masukkan NIM"
+v-model="nim"
+>
+
+<input
+type="text"
+placeholder="Masukkan Nama"
+v-model="nama"
+>
+
+<select v-model="ekspedisi">
+
+<option value="">
+Pilih Ekspedisi
+</option>
+
+<option>
+JNE Regular
+</option>
+
+<option>
+JNE Express
+</option>
+
+</select>
+
+<select v-model="paketDipilih">
+
+<option value="">
+Pilih Paket
+</option>
+
+<option
+v-for="item in paketList"
+:value="item.kode"
+>
+
+{{ item.kode }}
+-
+{{ item.nama }}
+
+</option>
+
+</select>
+
+<div
+v-if="detailPaket != null"
+>
+
+<h3>
+Detail Paket
+</h3>
+
+<ul>
+
+<li
+v-for="item in detailPaket.detail"
+>
+
+{{ item }}
+
+</li>
+
+</ul>
+
+<p>
+
+<b>Total Harga:</b>
+
+Rp {{ detailPaket.harga }}
+
+</p>
+
+</div>
+
+<input
+type="date"
+v-model="tanggalKirim"
+>
+
+<button @click="tambahTracking">
+
+Tambah Tracking
+
+</button>
+
+<p
+class="error"
+v-if="errorMessage != ''"
+>
+
+{{ errorMessage }}
+
+</p>
+
+</div>
+
+<div class="card">
+
+<h2>
+Cari Tracking
+</h2>
+
+<input
+type="text"
+placeholder="Masukkan Nomor DO"
+v-model="nomorDO"
+>
+
+<button @click="cariTracking">
+
+Cari Tracking
+
+</button>
+
+</div>
+
+<div
+class="card"
+v-if="hasil != null"
+>
+
+<h2>
+Detail Tracking
+</h2>
+
+<p>
+<b>NIM:</b>
+{{ hasil.nim }}
+</p>
+
+<p>
+<b>Nama:</b>
+{{ hasil.nama }}
+</p>
+
+<p>
+<b>Status:</b>
+{{ hasil.status }}
+</p>
+
+<p>
+<b>Ekspedisi:</b>
+{{ hasil.ekspedisi }}
+</p>
+
+<p>
+<b>Tanggal Kirim:</b>
+{{ hasil.tanggalKirim }}
+</p>
+
+<p>
+<b>Paket:</b>
+{{ hasil.paket }}
+</p>
+
+<p>
+<b>Total:</b>
+Rp {{ hasil.total }}
+</p>
+
+<h3>
+Riwayat Perjalanan
+</h3>
+
+<table class="table">
+
+<thead>
+
+<tr>
+
+<th>Waktu</th>
+<th>Keterangan</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+<tr
+v-for="item in hasil.perjalanan"
+>
+
+<td>
+{{ item.waktu }}
+</td>
+
+<td>
+{{ item.keterangan }}
+</td>
+
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+<script src="js/tracking-app.js"></script>
+
+</body>
+</html>
